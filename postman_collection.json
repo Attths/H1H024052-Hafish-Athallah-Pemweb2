@@ -1,0 +1,244 @@
+{
+  "info": {
+    "name": "Pemweb2 API Collection (Laravel & Fiber)",
+    "description": "Koleksi Postman untuk menguji RESTful API Laravel 13 dan Fiber v3 pada proyek Praktikum Pemrograman Web II.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url_laravel", "value": "http://127.0.0.1:8000/api" },
+    { "key": "base_url_fiber", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Status",
+      "item": [
+        {
+          "name": "Cek Status Laravel",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_laravel}}/status"
+          }
+        },
+        {
+          "name": "Cek Status Fiber",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_fiber}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autentikasi (Fiber)",
+      "item": [
+        {
+          "name": "Registrasi Fiber",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pengguna Baru\",\n  \"email\": \"baru@example.com\",\n  \"kata_sandi\": \"password123\"\n}"
+            },
+            "url": "{{base_url_fiber}}/auth/registrasi"
+          }
+        },
+        {
+          "name": "Login Fiber (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"kata_sandi\": \"password123\"\n}"
+            },
+            "url": "{{base_url_fiber}}/auth/login"
+          }
+        },
+        {
+          "name": "Profil Fiber",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/auth/profil"
+          }
+        },
+        {
+          "name": "Logout Fiber",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autentikasi (Laravel)",
+      "item": [
+        {
+          "name": "Login Laravel (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@unsoed.ac.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url_laravel}}/auth/login"
+          }
+        },
+        {
+          "name": "Profil Laravel",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url_laravel}}/auth/profil"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mahasiswa (Fiber)",
+      "item": [
+        {
+          "name": "Daftar Mahasiswa",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/mahasiswa?halaman=1&per_halaman=10"
+          }
+        },
+        {
+          "name": "Detail Mahasiswa",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/mahasiswa/1"
+          }
+        },
+        {
+          "name": "Tambah Mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"program_studi_id\": 1,\n  \"nim\": \"H1D025099\",\n  \"nama\": \"Contoh Mahasiswa\",\n  \"email\": \"contoh@example.com\",\n  \"angkatan\": 2025,\n  \"ipk\": 3.65,\n  \"aktif\": true\n}"
+            },
+            "url": "{{base_url_fiber}}/mahasiswa"
+          }
+        },
+        {
+          "name": "Perbarui Mahasiswa",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Contoh Mahasiswa Update\",\n  \"ipk\": 3.80\n}"
+            },
+            "url": "{{base_url_fiber}}/mahasiswa/1"
+          }
+        },
+        {
+          "name": "Hapus Mahasiswa",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/mahasiswa/1"
+          }
+        },
+        {
+          "name": "Pulihkan Mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url_fiber}}/mahasiswa/1/pulihkan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matakuliah & Program Studi",
+      "item": [
+        {
+          "name": "Daftar Matakuliah (Fiber)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_fiber}}/matakuliah"
+          }
+        },
+        {
+          "name": "Tambah Matakuliah (Fiber)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"IF501\",\n  \"nama\": \"Pemrograman Web II\",\n  \"sks\": 3\n}"
+            },
+            "url": "{{base_url_fiber}}/matakuliah"
+          }
+        },
+        {
+          "name": "Daftar Matakuliah (Laravel)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url_laravel}}/matakuliah"
+          }
+        },
+        {
+          "name": "Mahasiswa per Program Studi (Laravel)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url_laravel}}/program-studi/1/mahasiswa"
+          }
+        }
+      ]
+    }
+  ]
+}

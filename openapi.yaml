@@ -1,0 +1,466 @@
+openapi: 3.0.3
+info:
+  title: API Praktikum Pemrograman Web II
+  description: Dokumentasi lengkap RESTful API pengelolaan data mahasiswa, mata kuliah, program studi, dan autentikasi untuk backend Laravel 13 dan Fiber v3.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: Server pengembangan Laravel
+  - url: http://localhost:3000/api
+    description: Server pengembangan Fiber
+paths:
+  /status:
+    get:
+      tags: [Sistem]
+      summary: Memeriksa status kesehatan API
+      responses:
+        '200':
+          description: Layanan API aktif
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponPesan'
+
+  /auth/register:
+    post:
+      tags: [Autentikasi]
+      summary: Registrasi pengguna baru (Laravel)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputRegisterLaravel'
+      responses:
+        '201':
+          description: Registrasi berhasil dan token diterbitkan
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponGalat'
+
+  /auth/registrasi:
+    post:
+      tags: [Autentikasi]
+      summary: Registrasi pengguna baru (Fiber)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputRegistrasiFiber'
+      responses:
+        '201':
+          description: Registrasi berhasil
+        '422':
+          description: Validasi gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponGalat'
+
+  /auth/login:
+    post:
+      tags: [Autentikasi]
+      summary: Masuk ke sistem untuk memperoleh token akses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputLogin'
+      responses:
+        '200':
+          description: Login berhasil
+        '401':
+          description: Email atau kata sandi tidak sesuai
+        '422':
+          description: Validasi gagal
+
+  /auth/profil:
+    get:
+      tags: [Autentikasi]
+      summary: Menampilkan profil pengguna yang sedang masuk
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil pengguna berhasil diambil
+        '401':
+          description: Belum terautentikasi
+
+  /auth/logout:
+    post:
+      tags: [Autentikasi]
+      summary: Mengakhiri sesi dan mencabut token aktif
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logout berhasil
+        '401':
+          description: Belum terautentikasi
+
+  /mahasiswa:
+    get:
+      tags: [Mahasiswa]
+      summary: Menampilkan daftar mahasiswa dengan pencarian dan paginasi
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: angkatan
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          description: Nomor halaman (Laravel)
+          schema:
+            type: integer
+            default: 1
+        - name: halaman
+          in: query
+          description: Nomor halaman (Fiber)
+          schema:
+            type: integer
+            default: 1
+        - name: per_halaman
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Daftar mahasiswa berhasil diambil
+        '401':
+          description: Belum terautentikasi
+    post:
+      tags: [Mahasiswa]
+      summary: Menambah data mahasiswa baru (peran admin/dosen)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '201':
+          description: Data mahasiswa berhasil dibuat
+        '401':
+          description: Belum terautentikasi
+        '403':
+          description: Tidak memiliki hak akses
+        '422':
+          description: Data gagal validasi
+
+  /mahasiswa/{id}:
+    get:
+      tags: [Mahasiswa]
+      summary: Menampilkan detail satu data mahasiswa
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Data ditemukan
+        '400':
+          description: Format ID tidak valid
+        '404':
+          description: Data tidak ditemukan
+    put:
+      tags: [Mahasiswa]
+      summary: Memperbarui data mahasiswa (peran admin/dosen)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMahasiswa'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '404':
+          description: Data tidak ditemukan
+        '422':
+          description: Data gagal validasi
+    delete:
+      tags: [Mahasiswa]
+      summary: Menghapus data mahasiswa (khusus admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '403':
+          description: Akses ditolak (bukan admin)
+        '404':
+          description: Data tidak ditemukan
+
+  /mahasiswa/{id}/pulihkan:
+    post:
+      tags: [Mahasiswa]
+      summary: Memulihkan data mahasiswa yang terhapus lunak (Fiber)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Data mahasiswa berhasil dipulihkan
+        '401':
+          description: Belum terautentikasi
+
+  /matakuliah:
+    get:
+      tags: [Matakuliah]
+      summary: Menampilkan daftar mata kuliah
+      parameters:
+        - name: cari
+          in: query
+          schema:
+            type: string
+        - name: semester
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar mata kuliah berhasil diambil
+    post:
+      tags: [Matakuliah]
+      summary: Menambah mata kuliah baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '201':
+          description: Mata kuliah berhasil dibuat
+        '422':
+          description: Validasi gagal
+
+  /matakuliah/{id}:
+    get:
+      tags: [Matakuliah]
+      summary: Menampilkan detail satu mata kuliah
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Data ditemukan
+        '404':
+          description: Data tidak ditemukan
+    put:
+      tags: [Matakuliah]
+      summary: Memperbarui data mata kuliah
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputMatakuliah'
+      responses:
+        '200':
+          description: Data berhasil diperbarui
+        '404':
+          description: Data tidak ditemukan
+    delete:
+      tags: [Matakuliah]
+      summary: Menghapus data mata kuliah
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Data berhasil dihapus
+        '404':
+          description: Data tidak ditemukan
+
+  /program-studi/{id}/mahasiswa:
+    get:
+      tags: [Program Studi]
+      summary: Menampilkan daftar mahasiswa berdasarkan program studi (Laravel)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar mahasiswa pada program studi tersebut
+        '404':
+          description: Program studi tidak ditemukan
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT / Sanctum
+  schemas:
+    InputRegisterLaravel:
+      type: object
+      required: [name, email, password, password_confirmation]
+      properties:
+        name:
+          type: string
+          example: Pengguna Baru
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        password:
+          type: string
+          example: Password123
+        password_confirmation:
+          type: string
+          example: Password123
+
+    InputRegistrasiFiber:
+      type: object
+      required: [nama, email, kata_sandi]
+      properties:
+        nama:
+          type: string
+          example: Pengguna Baru
+        email:
+          type: string
+          format: email
+          example: user@example.com
+        kata_sandi:
+          type: string
+          example: password123
+
+    InputLogin:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          example: test@example.com
+        password:
+          type: string
+          description: Digunakan pada backend Laravel
+          example: password123
+        kata_sandi:
+          type: string
+          description: Digunakan pada backend Fiber
+          example: password123
+
+    InputMahasiswa:
+      type: object
+      required:
+        - program_studi_id
+        - nim
+        - nama
+        - email
+        - angkatan
+      properties:
+        program_studi_id:
+          type: integer
+          example: 1
+        nim:
+          type: string
+          example: H1A125001
+        nama:
+          type: string
+          example: Eko Saputra
+        email:
+          type: string
+          format: email
+          example: eko@example.com
+        angkatan:
+          type: integer
+          example: 2025
+        ipk:
+          type: number
+          format: float
+          example: 3.55
+        aktif:
+          type: boolean
+          example: true
+
+    InputMatakuliah:
+      type: object
+      required: [kode, nama, sks]
+      properties:
+        kode:
+          type: string
+          example: IF101
+        nama:
+          type: string
+          example: Pemrograman Web II
+        sks:
+          type: integer
+          example: 3
+        semester:
+          type: integer
+          example: 5
+
+    ResponPesan:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+          example: true
+        pesan:
+          type: string
+          example: API aktif
+
+    ResponGalat:
+      type: object
+      properties:
+        sukses:
+          type: boolean
+          example: false
+        pesan:
+          type: string
+          example: Data yang dikirim tidak valid

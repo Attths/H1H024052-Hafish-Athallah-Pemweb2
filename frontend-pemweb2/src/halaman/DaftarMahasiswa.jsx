@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ambilDaftarMahasiswa, hapusMahasiswa } from '../api/layananMahasiswa'
-import { logout } from '../api/layananAuth'
-import { konfigurasiAktif, normalisasiGalat } from '../api/konfigurasiBackend'
+import { normalisasiGalat } from '../api/konfigurasiBackend'
+import TopBar from '../komponen/TopBar'
 
 export default function DaftarMahasiswa() {
   const [daftar, setDaftar] = useState([])
@@ -67,39 +67,24 @@ export default function DaftarMahasiswa() {
     }
   }
 
-  async function tanganiLogout() {
-    try { await logout() } catch { /* tetap logout */ } finally {
-      sessionStorage.removeItem('token')
-      navigasi('/login', { replace: true })
-    }
-  }
-
   return (
     <div className="app-shell">
-      {/* Top Bar */}
-      <header className="top-bar">
-        <span className="top-bar-brand">Sistem Mahasiswa</span>
-        <div className="top-bar-actions">
-          <span className="badge badge-blue">{konfigurasiAktif.nama}</span>
+      <TopBar
+        aksiTambahan={
           <Link to="/mahasiswa/tambah">
             <button className="btn btn-primary">+ Tambah</button>
           </Link>
-          <button className="btn btn-outline" onClick={tanganiLogout}>Keluar</button>
-        </div>
-      </header>
+        }
+      />
 
       <main className="page-content">
-        {/* Header Halaman */}
         <div className="page-header">
           <div className="page-header-left">
             <h1>Daftar Mahasiswa</h1>
-            {meta && (
-              <small>{meta.total} mahasiswa terdaftar</small>
-            )}
+            {meta && <small>{meta.total} mahasiswa terdaftar</small>}
           </div>
         </div>
 
-        {/* Toolbar Pencarian */}
         <div className="toolbar">
           <input
             type="search"
@@ -110,11 +95,9 @@ export default function DaftarMahasiswa() {
           />
         </div>
 
-        {/* Notifikasi */}
         {pesanSukses && <div className="alert alert-success">{pesanSukses}</div>}
         {pesanGalat  && <div className="alert alert-error">{pesanGalat}</div>}
 
-        {/* Tabel */}
         <div className="tabel-wrapper">
           <table>
             <thead>
@@ -177,7 +160,6 @@ export default function DaftarMahasiswa() {
           </table>
         </div>
 
-        {/* Paginasi */}
         {meta && meta.total_halaman > 1 && (
           <div className="paginasi">
             <button
@@ -201,7 +183,6 @@ export default function DaftarMahasiswa() {
         )}
       </main>
 
-      {/* Modal Konfirmasi Hapus */}
       {calonHapus && (
         <div className="modal-overlay" onClick={() => !sedangMenghapus && setCalonHapus(null)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>

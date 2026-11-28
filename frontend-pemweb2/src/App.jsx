@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import Login from './halaman/Login'
 import DaftarMahasiswa from './halaman/DaftarMahasiswa'
 import TambahMahasiswa from './halaman/TambahMahasiswa'
+import Matakuliah from './halaman/Matakuliah'
 import RuteTerlindungi from './komponen/RuteTerlindungi'
 
 export default function App() {
@@ -23,6 +24,14 @@ export default function App() {
           element={
             <RuteTerlindungi>
               <TambahMahasiswa />
+            </RuteTerlindungi>
+          }
+        />
+        <Route
+          path="/matakuliah"
+          element={
+            <RuteTerlindungi>
+              <Matakuliah />
             </RuteTerlindungi>
           }
         />
