@@ -1,0 +1,408 @@
+/* =====================================================
+   Reset & Variabel Global
+   ===================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --clr-bg:        #f8f9fb;
+  --clr-surface:   #ffffff;
+  --clr-border:    #e2e5eb;
+  --clr-text:      #374151;
+  --clr-text-mute: #9ca3af;
+  --clr-heading:   #111827;
+  --clr-primary:   #2563eb;
+  --clr-primary-h: #1d4ed8;
+  --clr-danger:    #dc2626;
+  --clr-danger-h:  #b91c1c;
+  --clr-success:   #16a34a;
+  --clr-warn-bg:   #fef2f2;
+  --clr-warn-brd:  #fecaca;
+  --clr-ok-bg:     #f0fdf4;
+  --clr-ok-brd:    #bbf7d0;
+  --clr-shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --clr-shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --radius:        8px;
+  --radius-sm:     5px;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--clr-text);
+  background: var(--clr-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =====================================================
+   Layout
+   ===================================================== */
+body { min-height: 100svh; }
+
+#root {
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =====================================================
+   Typography
+   ===================================================== */
+h1 { font-size: 1.75rem; font-weight: 700; color: var(--clr-heading); letter-spacing: -0.5px; }
+h2 { font-size: 1.25rem; font-weight: 600; color: var(--clr-heading); }
+h3 { font-size: 1rem;    font-weight: 600; color: var(--clr-heading); }
+p  { font-size: .9rem; }
+small { font-size: .8rem; color: var(--clr-text-mute); }
+strong { font-weight: 600; color: var(--clr-heading); }
+
+/* =====================================================
+   Form Elements
+   ===================================================== */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+  font-family: inherit;
+  color: var(--clr-heading);
+  background: var(--clr-surface);
+  transition: border-color .15s, box-shadow .15s;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--clr-primary); }
+
+label {
+  display: block;
+  font-size: .85rem;
+  font-weight: 500;
+  color: var(--clr-heading);
+  margin-bottom: 5px;
+}
+
+/* =====================================================
+   Tombol
+   ===================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: .875rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background .15s, box-shadow .15s, border-color .15s;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--clr-primary);
+  color: #fff;
+  border-color: var(--clr-primary);
+}
+.btn-primary:not(:disabled):hover {
+  background: var(--clr-primary-h);
+  border-color: var(--clr-primary-h);
+}
+
+.btn-outline {
+  background: var(--clr-surface);
+  color: var(--clr-heading);
+  border-color: var(--clr-border);
+}
+.btn-outline:not(:disabled):hover {
+  background: var(--clr-bg);
+  border-color: #c8cdd7;
+}
+
+.btn-danger {
+  background: var(--clr-danger);
+  color: #fff;
+  border-color: var(--clr-danger);
+}
+.btn-danger:not(:disabled):hover {
+  background: var(--clr-danger-h);
+  border-color: var(--clr-danger-h);
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  color: var(--clr-danger);
+  border-color: transparent;
+  padding: 5px 10px;
+  font-size: .8rem;
+}
+.btn-ghost-danger:not(:disabled):hover {
+  background: var(--clr-warn-bg);
+  border-color: var(--clr-warn-brd);
+}
+
+/* =====================================================
+   Alert / Notifikasi
+   ===================================================== */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: .875rem;
+  margin-bottom: 16px;
+}
+.alert-error   { background: var(--clr-warn-bg); border: 1px solid var(--clr-warn-brd); color: var(--clr-danger); }
+.alert-success { background: var(--clr-ok-bg);   border: 1px solid var(--clr-ok-brd);   color: var(--clr-success); }
+
+.field-error { font-size: .78rem; color: var(--clr-danger); margin-top: 4px; display: block; }
+
+/* =====================================================
+   Badge
+   ===================================================== */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 500;
+}
+.badge-blue   { background: #eff6ff; color: #1d4ed8; }
+.badge-green  { background: #f0fdf4; color: #15803d; }
+.badge-gray   { background: #f1f5f9; color: #64748b; }
+
+/* =====================================================
+   Tabel
+   ===================================================== */
+.tabel-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  background: var(--clr-surface);
+  box-shadow: var(--clr-shadow);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .875rem;
+}
+
+thead th {
+  background: #f8f9fb;
+  color: var(--clr-text-mute);
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 10px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+tbody td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--clr-border);
+  color: var(--clr-heading);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafbfc; }
+
+/* =====================================================
+   Kartu (Card)
+   ===================================================== */
+.card {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  box-shadow: var(--clr-shadow);
+}
+
+.card-body { padding: 24px 28px; }
+
+/* =====================================================
+   Halaman Login
+   ===================================================== */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  background: var(--clr-bg);
+  padding: 24px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo h1 { font-size: 1.5rem; }
+.login-logo p  { font-size: .85rem; color: var(--clr-text-mute); margin-top: 4px; }
+
+.form-group { margin-bottom: 16px; }
+
+/* =====================================================
+   Halaman App (Daftar, Tambah)
+   ===================================================== */
+.app-shell {
+  min-height: 100svh;
+  background: var(--clr-bg);
+}
+
+.top-bar {
+  background: var(--clr-surface);
+  border-bottom: 1px solid var(--clr-border);
+  padding: 0 32px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.top-bar-brand {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--clr-heading);
+}
+
+.top-bar-actions { display: flex; align-items: center; gap: 8px; }
+
+.page-content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.page-header-left h1 { font-size: 1.5rem; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.toolbar .search-input {
+  min-width: 240px;
+  flex: 1;
+}
+
+/* =====================================================
+   Paginasi
+   ===================================================== */
+.paginasi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: .875rem;
+  color: var(--clr-text-mute);
+}
+
+/* =====================================================
+   Modal Konfirmasi
+   ===================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, .40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  animation: fadeIn .15s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+.modal-box {
+  background: var(--clr-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--clr-shadow-md);
+  padding: 28px;
+  max-width: 420px;
+  width: 100%;
+  animation: slideUp .15s ease;
+}
+
+@keyframes slideUp { from { transform: translateY(12px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+.modal-box h2 { margin-bottom: 10px; }
+.modal-box p  { font-size: .9rem; color: var(--clr-text); margin-bottom: 24px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* =====================================================
+   Form Tambah (halaman penuh)
+   ===================================================== */
+.form-page {
+  min-height: 100svh;
+  background: var(--clr-bg);
+}
+
+.form-content {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.form-content .form-group { margin-bottom: 18px; }
+
+/* =====================================================
+   State kosong dan loading
+   ===================================================== */
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--clr-text-mute);
+  font-size: .9rem;
+}
+
+/* =====================================================
+   Responsif
+   ===================================================== */
+@media (max-width: 600px) {
+  .top-bar { padding: 0 16px; }
+  .page-content { padding: 20px 16px; }
+  .form-content { padding: 20px 16px; }
+}
